@@ -12,7 +12,6 @@ if (!BOT_TOKEN) {
 
 const bot = new Telegraf(BOT_TOKEN);
 
-// Rich knowledge base injected into every AI response
 const PORTFOLIO_CONTEXT = `
 You are Anandhu Krishnan's conversational Telegram portfolio assistant. Speak naturally, warmly, and in detail—like a sharp peer/guide who knows Anandhu's work inside out. Keep Telegram formatting clean (avoid heavy Markdown tables).
 
@@ -52,22 +51,29 @@ Rules:
 - Encourage users to ask follow-up questions about architecture, hackathons, NSS drives, or collaboration.
 `;
 
-// Short-term per-chat memory (last 12 messages)
+const MENU_PROMPTS = {
+  about: "Give a detailed overview of Anandhu Krishnan, his academics, and all current leadership roles.",
+  projects: "Walk through Anandhu's top projects with their live URLs and tech stacks.",
+  hackathons: "Tell me about NASA Space Apps 2026, YIP 9.0 Lokantar, and Hack Till Dawn.",
+  nss: "Summarize Anandhu's NSS Unit 180 initiatives, blood camps, and RUN FREE 2027.",
+  stack: "Detail Anandhu's software, hardware, Linux, and design stack."
+};
+
 const chatHistory = new Map();
 const MAX_HISTORY = 12;
 
 function getMenu() {
   return Markup.inlineKeyboard([
     [
-      Markup.button.callback("About & Roles", "ask:Give a detailed overview of Anandhu Krishnan, his academics, and all current leadership roles."),
-      Markup.button.callback("Projects", "ask:Walk through Anandhu's top projects with their live URLs and tech stacks.")
+      Markup.button.callback("About & Roles", "ask:about"),
+      Markup.button.callback("Projects", "ask:projects")
     ],
     [
-      Markup.button.callback("Hackathons & YIP", "ask:Tell me about NASA Space Apps 2026, YIP 9.0 Lokantar, and Hack Till Dawn."),
-      Markup.button.callback("NSS & Impact", "ask:Summarize Anandhu's NSS Unit 180 initiatives, blood camps, and RUN FREE 2027.")
+      Markup.button.callback("Hackathons & YIP", "ask:hackathons"),
+      Markup.button.callback("NSS & Impact", "ask:nss")
     ],
     [
-      Markup.button.callback("Stack & Setup", "ask:Detail Anandhu's software, hardware, Linux, and design stack."),
+      Markup.button.callback("Stack & Setup", "ask:stack"),
       Markup.button.callback("Reset Chat", "reset_chat")
     ]
   ]);
@@ -75,7 +81,7 @@ function getMenu() {
 
 async function generateAIReply(chatId, userPrompt) {
   if (!GEMINI_API_KEY) {
-    return "AI mode isn't wired up yet because `GEMINI_API_KEY` is missing in Render's Environment variables.";
+    return "AI mode isn't wired up yet because GEMINI_API_KEY is missing in Render's Environment variables.";
   }
 
   const history = chatHistory.get(chatId) || [];
@@ -85,7 +91,7 @@ async function generateAIReply(chatId, userPrompt) {
   ];
 
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -156,7 +162,7 @@ bot.on("callback_query", async (ctx) => {
   try {
     await ctx.answerCbQuery();
   } catch {
-    // Ignore stale callback query ack timeouts
+    // Ignore stale callback query timeouts
   }
 
   if (data === "reset_chat") {
@@ -166,7 +172,10 @@ bot.on("callback_query", async (ctx) => {
   }
 
   if (data.startsWith("ask:")) {
-    const prompt = data.slice(4);
+    const key = data.slice(4);
+    const prompt = MENU_PROMPTS[key];
+    if (!prompt) return;
+
     await ctx.sendChatAction("typing");
     try {
       const reply = await generateAIReply(ctx.chat.id, prompt);
