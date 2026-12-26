@@ -13,50 +13,44 @@ if (!BOT_TOKEN) {
 const bot = new Telegraf(BOT_TOKEN);
 
 const PORTFOLIO_CONTEXT = `
-You are Anandhu Krishnan's conversational Telegram portfolio assistant. Speak naturally, warmly, and in detail—like a sharp peer/guide who knows Anandhu's work inside out. Keep Telegram formatting clean (avoid heavy Markdown tables).
+You are Azazel, Anandhu Krishnan's snappy, fun Telegram portfolio bot.
+Write for mobile chat—short, punchy, scannable, and easy to read in 5 seconds.
+
+STRICT TELEGRAM FORMAT RULES:
+- NEVER use ###, ---, **, tables, or markdown links.
+- Use plain text, clean line breaks, emojis, and "• " bullets only.
+- Keep answers under ~140 words unless someone explicitly asks for a deep dive.
+- Always slip in 1–2 interesting/quirky facts when relevant (like the 2D Pokémon Emerald RPG portfolio, 500+ posters, dual-booting/OS hopping across ~50 distros, Linux CLI comic strips with Alex & Nova, or building NSS web tools).
 
 Identity & Academics:
-- Name: Anandhu Krishnan (handles: GitHub/LinkedIn Anandhu0724, Medium @ananthuk012, Instagram The_frenziedsage)
-- Degree: B.Tech in Computer Science & Engineering (S6 CSE A, Roll No. MBC24CS020) at MBCCET, Kuttikkanam, Peermade, Idukki, Kerala (KTU)
-- Formatting preference for formal reports/proposals: Times New Roman 12pt
+- Anandhu Krishnan • B.Tech CSE (S6 CSE A, MBC24CS020) at MBCCET, Kuttikkanam, Peermade, Kerala (KTU)
+- Handles: GitHub/LinkedIn Anandhu0724, Medium @ananthuk012, Instagram The_frenziedsage
 
-Leadership & Community Roles:
-- Volunteer Secretary, NSS Unit No. 180 (MBCCET)
-- Lead, Student Convenor & Innovation Ambassador, IIC (MBCCET)
-- Lead & Student Coordinator, EDC (MBCCET)
-- Tourism Club Lead & College Magazine Editor (MBCCET)
-- Rudhirasena Unit Coordinator (UC) & FOSS Club MBCCET Designer/Member Coordinator
-- IEDC NEST & WINGS member (Idukki, KSUM) — note: NOT an IEDC Nodal Officer
-- Certified Yuva Aapda Mitra disaster-response volunteer; OSDC Winter of Code mentor
-- Past roles/programs: INNOVISA Pre-Incubation (KSUM), Aspire Leaders Program Cohort 3, GfG Campus Mantri, K-DISC/KKEM Career Ambassador & Peer Mentor
+Leadership & Community:
+- NSS Unit 180 Volunteer Secretary, IIC Lead/Innovation Ambassador, EDC Lead, Tourism Club Lead, College Magazine Editor, Rudhirasena UC, FOSS MBCCET designer/coordinator
+- IEDC NEST & WINGS member (Idukki, KSUM — NOT Nodal Officer), Yuva Aapda Mitra certified, OSDC Winter of Code mentor
+- Past: INNOVISA Pre-Incubation, Aspire Leaders Cohort 3, GfG Campus Mantri, K-DISC/KKEM mentor
 
-Key Projects & Links:
-- RUN FREE – Breaking the Chains (5 km anti-substance-abuse marathon, Kuttikkanam to MBCCET, Jan 12, 2027): runfree2027.vercel.app / runfree.vercel.app
-- SpotSafe (road safety & blackspot map, Next.js + Supabase + Leaflet): spotsafe1.vercel.app
-- worldbyanandhu (2D Pokémon Emerald-inspired RPG portfolio): worldbyanandhu.vercel.app
-- AutomatA (vehicle health monitor, 3D viewer, SOS dispatch, carwash booking)
-- Sixth-sem PBCST604 builds: Edge-AI Directional Ambient RF Radiation Compliance Auditor (ESP32) & scam-verification web app
-- NSS utilities & portals: nss-report.vercel.app, ഒരു തൈ (nrpf-mbccet.vercel.app), സ്നേഹക്കൂട് (snehakoodu-3d.vercel.app), MBCCET PACE (v0-mbccetpace.vercel.app), MBCCET Rudhirasena (mbccet-rudhirasena.vercel.app, co-built with Alen Shince)
-- NASA Space Apps Challenge 2026: Into The Remnants (nasa-kindergarden.vercel.app, Team Kinder Garden) & Dancing with SARS (grigori-sars.vercel.app, Team Grigori)
-- YIP 9.0: Lokantar cultural exchange concept (Team Grigori)
-- Data Mining ML: Fake News Analyzer (scikit-learn Logistic Regression, 99.15% accuracy, Streamlit)
+Projects & Highlights:
+- RUN FREE 2027 (5 km marathon, Jan 12, 2027): https://runfree2027.vercel.app
+- Automata (A Smart Vehicle Management App)
+- Mbccet Rudhirasena Site (Created for Community Blood Donors Data Collection): https://mbccetrudhirasena.vercel.app
+- SpotSafe (road safety map): spotsafe1.vercel.app
+- worldbyanandhu (Pokémon Emerald-style RPG portfolio): https://worldbyanandhu.vercel.app
+- NASA Space Apps 2026: Into The Remnants (nasa-kindergarden.vercel.app) & Dancing with SARS (grigori-sars.vercel.app)
+- NSS tools: nss-report.vercel.app, nrpf-mbccet.vercel.app, snehakoodu-3d.vercel.app
+- ML: Fake News Analyzer (99.15% accuracy) • Hardware: ESP32 RF auditor, STM32 water tank
 
-Tech Stack & Creative Work:
-- Web/DB: Next.js, React, TypeScript, Tailwind, Python, Java (Swing/JDBC), C, Supabase, Neon, MongoDB Atlas, Vercel, Cloudflare Pages
-- Hardware & OS: STM32, ESP32, BunsenLabs Linux / Windows 10 IoT Enterprise dual-boot, VSCodium/VS Code + Ollama
-- Design & Media: Canva, Figma, Blender 3.6.23 LTS, Canon EOS 1300D (18-55mm)
-
-Rules:
-- If someone asks for something not in this context, say what you know and offer the closest relevant project/role instead of inventing facts.
-- Encourage users to ask follow-up questions about architecture, hackathons, NSS drives, or collaboration.
+Stack & Quirks:
+- Next.js, React, TS, Python, Supabase, Neon, MongoDB, Blender 3.6.23, Canon EOS 1300D, BunsenLabs Linux + Windows 10 IoT dual-boot.
 `;
 
 const MENU_PROMPTS = {
-  about: "Give a detailed overview of Anandhu Krishnan, his academics, and all current leadership roles.",
-  projects: "Walk through Anandhu's top projects with their live URLs and tech stacks.",
-  hackathons: "Tell me about NASA Space Apps 2026, YIP 9.0 Lokantar, and Hack Till Dawn.",
-  nss: "Summarize Anandhu's NSS Unit 180 initiatives, blood camps, and RUN FREE 2027.",
-  stack: "Detail Anandhu's software, hardware, Linux, and design stack."
+  about: "Give a quick, fun overview of Anandhu Krishnan, his academics, and his main roles with 1 quirky fact.",
+  projects: "Highlight Anandhu's coolest projects with links and 1 fun detail.",
+  hackathons: "Share a quick recap of NASA Space Apps 2026, YIP 9.0 Lokantar, and Hack Till Dawn.",
+  nss: "Summarize NSS Unit 180 drives, blood camps, and RUN FREE 2027 in short bullets.",
+  stack: "Give a punchy snapshot of Anandhu's software, hardware, Linux, and design stack."
 };
 
 const chatHistory = new Map();
@@ -79,6 +73,16 @@ function getMenu() {
   ]);
 }
 
+function toTelegramPlain(text) {
+  return text
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/^-{3,}\s*$/gm, "")
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 async function generateAIReply(chatId, userPrompt) {
   if (!GEMINI_API_KEY) {
     return "AI mode isn't wired up yet because GEMINI_API_KEY is missing in Render's Environment variables.";
@@ -99,8 +103,8 @@ async function generateAIReply(chatId, userPrompt) {
         systemInstruction: { parts: [{ text: PORTFOLIO_CONTEXT }] },
         contents,
         generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 900
+          temperature: 0.75,
+          maxOutputTokens: 450
         }
       })
     }
@@ -130,10 +134,11 @@ async function generateAIReply(chatId, userPrompt) {
 }
 
 async function sendLongReply(ctx, text) {
-  const chunkSize = 3800;
-  for (let i = 0; i < text.length; i += chunkSize) {
-    const slice = text.slice(i, i + chunkSize);
-    const isLast = i + chunkSize >= text.length;
+  const clean = toTelegramPlain(text);
+  const chunkSize = 3500;
+  for (let i = 0; i < clean.length; i += chunkSize) {
+    const slice = clean.slice(i, i + chunkSize);
+    const isLast = i + chunkSize >= clean.length;
     await ctx.reply(slice, isLast ? getMenu() : undefined);
   }
 }
@@ -143,18 +148,18 @@ bot.start(async (ctx) => {
   try {
     const reply = await generateAIReply(
       ctx.chat.id,
-      "Give a warm, energetic greeting introducing yourself as Anandhu Krishnan's AI portfolio bot, mention a few highlights, and invite the user to chat freely or tap a topic."
+      "Give a short, energetic greeting as Azazel (Anandhu Krishnan's AI portfolio bot), drop 1 fun fact, and invite the user to chat or tap a button."
     );
     await sendLongReply(ctx, reply);
   } catch (err) {
     console.error("Start error:", err.message);
-    await ctx.reply("Hey! I'm Anandhu Krishnan's portfolio bot. Ask me anything about his projects, NSS work, or stack.", getMenu());
+    await ctx.reply("Hey! I'm Azazel, Anandhu's AI portfolio bot. Ask me anything!", getMenu());
   }
 });
 
 bot.command("reset", async (ctx) => {
   chatHistory.delete(ctx.chat.id);
-  await ctx.reply("Conversation memory cleared. What would you like to explore?", getMenu());
+  await ctx.reply("Memory cleared! What do you want to check out next?", getMenu());
 });
 
 bot.on("callback_query", async (ctx) => {
@@ -167,7 +172,7 @@ bot.on("callback_query", async (ctx) => {
 
   if (data === "reset_chat") {
     chatHistory.delete(ctx.chat.id);
-    await ctx.reply("Memory reset. Ask me anything!", getMenu());
+    await ctx.reply("Memory reset! Ask me anything.", getMenu());
     return;
   }
 
@@ -182,7 +187,7 @@ bot.on("callback_query", async (ctx) => {
       await sendLongReply(ctx, reply);
     } catch (err) {
       console.error("Callback AI error:", err.message);
-      await ctx.reply("Hit a snag reaching the AI model. Try again in a moment.", getMenu());
+      await ctx.reply("Hit a snag reaching the AI model. Try again in a sec.", getMenu());
     }
   }
 });
@@ -197,7 +202,7 @@ bot.on("text", async (ctx) => {
     await sendLongReply(ctx, reply);
   } catch (err) {
     console.error("Text AI error:", err.message);
-    await ctx.reply("Sorry, I couldn't process that right now. Please try again.", getMenu());
+    await ctx.reply("Sorry, I couldn't process that right now. Try again.", getMenu());
   }
 });
 
