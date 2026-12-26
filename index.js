@@ -1,3 +1,4 @@
+import http from "node:http";
 import "dotenv/config";
 import { Telegraf, Markup } from "telegraf";
 
@@ -144,6 +145,15 @@ bot.action("contact", async (ctx) => {
 bot.on("text", (ctx) => ctx.reply("Tap any button below:", mainMenu));
 
 bot.launch();
+const port = process.env.PORT || 3000;
+http
+  .createServer((req, res) => {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Bot is running!");
+  })
+  .listen(port, "0.0.0.0", () => {
+    console.log(`Health server listening on port ${port}`);
+  });
 console.log("✅ Portfolio bot running!");
 
 process.once("SIGINT", () => bot.stop("SIGINT"));
