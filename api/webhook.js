@@ -225,3 +225,179 @@ const ACTIONS = {
 
 const chatHistory = new Map();
 const MAX_HISTORY = 12;
+
+function toTelegramPlain(text) {
+  return text
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/^-{3,}\s*$/gm, "")
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+async function generateAIReply(chatId, userPrompt) {
+  if (!GEMINI_API_KEY) {
+    return "AI mode isn't wired up yet because GEMINI_API_KEY is missing in Vercel's Environment Variables.";
+  }
+
+  const history = chatHistory.get(chatId) || [];
+  const contents = [
+    ...history,
+    { role: "user", parts: [{ text: userPrompt }] }
+  ];
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: PORTFOLIO_CONTEXT }] },
+        contents,
+        generationConfig: {
+          temperature: 0.8,
+          maxOutputTokens: 400
+        }
+      })
+    }
+  );
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gemini API ${res.status}: ${errText.slice(0, 200)}`);
+  }
+
+  const data = await res.json();
+  const reply =
+    data?.candidates?.[0]?.content?.parts
+      ?.map((p) => p.text)
+      .filter(Boolean)
+      .join("\n")
+      .trim() || "Oops, blank mind for a sec—ask me again!";
+
+  const updated = [
+    ...history,
+    { role: "user", parts: [{ text: userPrompt }] },
+    { role: "model", parts: [{ text: reply }] }
+  ].slice(-MAX_HISTORY);
+
+  chatHistory.set(chatId, updated);
+  return reply;
+}
+
+async function sendReply(ctx, text, menuKey = "main") {
+  const clean = toTelegramPlain(text);
+  const keyboard = (MENUS[menuKey] || MENUS.main)();
+  await ctx.reply(clean, keyboard);
+}
+
+if (bot) {
+  bot.start(async (ctx) => {
+    chatHistory.delete(ctx.chat.id);
+    await ctx.sendChatAction("typing");
+    try {
+      const reply = await generateAIReply(
+        ctx.chat.id,
+        "Give a short, super friendly buddy greeting as Azazel (introduce yourself here only once), tease a couple of fun things about Anandhu, and tell the user to pick a branch below or chat freely."
+      );
+      await sendReply(ctx, reply, "main");
+    } catch (err) {
+      console.error("Start error:", err.message);
+      await sendReply(
+        ctx,
+        "Yo! I'm Azazel, Anandhu's buddy-bot. Pick a branch below to explore his story, roles, anime hot takes, and projects—or just chat with me!",
+        "main"
+      );
+    }
+  });
+
+  bot.command("reset", async (ctx) => {
+    chatHistory.delete(ctx.chat.id);
+    await sendReply(ctx, "Fresh slate! Where should we jump next?", "main");
+  });
+
+  bot.on("callback_query", async (ctx) => {
+    const data = ctx.callbackQuery?.data || "";
+    try {
+      await ctx.answerCbQuery();
+    } catch {
+      // Ignore stale callback timeouts
+    }
+
+    if (data === "reset_chat") {
+      chatHistory.delete(ctx.chat.id);
+      await sendReply(ctx, "Memory wiped! Pick a branch to start exploring:", "main");
+      return;
+    }
+
+    if (data.startsWith("menu:")) {
+      const menuKey = data.slice(5);
+      const intros = {
+        main: "Back at the main hub—where to next?",
+        story: "📖 Pick a chapter of Anandhu's story:",
+        vibes: "🔥 Mythology, anime (zero romance!), or bus rides?",
+        roles: "🎯 Dive into his current roles or past gigs:",
+        current_roles: "⚡ What Anandhu is actively leading right now:",
+        past_roles: "📜 Past campus & community chapters:",
+        tech: "💻 Check out his builds, hackathons, or Linux setup:"
+      };
+      await sendReply(ctx, intros[menuKey] || "Pick an option:", menuKey);
+      return;
+    }
+
+    if (data.startsWith("ask:")) {
+      const key = data.slice(4);
+      const action = ACTIONS[key];
+      if (!action) return;
+
+      await ctx.sendChatAction("typing");
+      try {
+        const reply = await generateAIReply(ctx.chat.id, action.prompt);
+        await sendReply(ctx, reply, action.menu);
+      } catch (err) {
+        console.error("Callback AI error:", err.message);
+        await sendReply(ctx, "Hit a tiny glitch—give that button another tap!", action.menu);
+      }
+    }
+  });
+
+  bot.on("text", async (ctx) => {
+    const text = ctx.message.text.trim();
+    if (text.startsWith("/")) return;
+
+    await ctx.sendChatAction("typing");
+    try {
+      const reply = await generateAIReply(ctx.chat.id, text);
+      await sendReply(ctx, reply, "main");
+    } catch (err) {
+      console.error("Text AI error:", err.message);
+      await sendReply(ctx, "Couldn't catch that—try asking again!", "main");
+    }
+  });
+
+  bot.catch((err, ctx) => {
+    console.error(`Telegraf error (${ctx?.updateType}):`, err.message);
+  });
+}
+
+export default async function handler(req, res) {
+  console.log("HIT WEBHOOK", req.method, Boolean(req.body?.message || req.body?.callback_query));
+
+  if (req.method !== "POST") {
+    return res.status(200).send("Azazel webhook is live!");
+  }
+
+  if (!bot) {
+    console.error("BOT_TOKEN is not set in Vercel environment variables");
+    return res.status(500).send("Missing BOT_TOKEN");
+  }
+
+  try {
+    await bot.handleUpdate(req.body);
+    return res.status(200).send("OK");
+  } catch (err) {
+    console.error("HANDLE_UPDATE_FAIL", err);
+    return res.status(200).send("OK");
+  }
+}
