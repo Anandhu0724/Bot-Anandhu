@@ -2,12 +2,19 @@ import { Telegraf, Markup } from "telegraf";
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const BOT_USERNAME = "Anandhu0724_bot";
 
 if (!BOT_TOKEN) {
   console.error("Missing BOT_TOKEN");
 }
 
 const bot = BOT_TOKEN ? new Telegraf(BOT_TOKEN) : null;
+
+const SHARE_URL = `https://t.me/share/url?url=${encodeURIComponent(
+  `https://t.me/${BOT_USERNAME}`
+)}&text=${encodeURIComponent(
+  "Yo! Chat with Azazel, Anandhu Krishnan's buddy-bot—explore his projects, 50-OS hopping lore, anime hot takes & campus roles!"
+)}`;
 
 const PORTFOLIO_CONTEXT = `
 You are Azazel, Anandhu Krishnan's chill, witty buddy-bot on Telegram.
@@ -64,8 +71,35 @@ const MENUS = {
         Markup.button.callback("💻 Tech & Projects", "menu:tech")
       ],
       [
-        Markup.button.callback("💬 Talk to Anandhu", "ask:contact"),
+        Markup.button.callback("🎲 Random Fact", "ask:fact"),
+        Markup.button.callback("🧪 Quick Quiz", "ask:quiz")
+      ],
+      [
+        Markup.button.callback("🔗 Quick Links", "menu:links"),
+        Markup.button.callback("💬 Talk to Anandhu", "ask:contact")
+      ],
+      [
+        Markup.button.url("📤 Share Azazel", SHARE_URL),
         Markup.button.callback("🔄 Reset Chat", "reset_chat")
+      ]
+    ]),
+  links: () =>
+    Markup.inlineKeyboard([
+      [
+        Markup.button.url("🕹️ worldbyanandhu", "https://worldbyanandhu.vercel.app"),
+        Markup.button.url("🛣️ SpotSafe", "https://spotsafe1.vercel.app")
+      ],
+      [
+        Markup.button.url("🏃 RUN FREE 2027", "https://runfree2027.vercel.app"),
+        Markup.button.url("💻 GitHub", "https://github.com/Anandhu0724")
+      ],
+      [
+        Markup.button.url("🔗 LinkedIn", "https://www.linkedin.com/in/Anandhu0724"),
+        Markup.button.url("💬 WhatsApp", "https://wa.me/919994420724")
+      ],
+      [
+        Markup.button.url("📤 Share Azazel", SHARE_URL),
+        Markup.button.callback("⬅️ Main Menu", "menu:main")
       ]
     ]),
   story: () =>
@@ -217,14 +251,41 @@ const ACTIONS = {
     prompt: "Give a punchy snapshot of Anandhu's coding stack, 50-OS hopping, BunsenLabs dual-boot, and design tools—do NOT introduce yourself.",
     menu: "tech"
   },
+  fact: {
+    prompt: "Drop ONE random, witty, surprising fun fact about Anandhu (pick any of his quirks: 50 OS distros, anime hate for romance, 500+ posters, bus sims, mythology, or NSS chaos). Do NOT introduce yourself.",
+    menu: "main"
+  },
+  quiz: {
+    prompt: "Ask the user ONE fun multiple-choice trivia question (A, B, C, D) about Anandhu's life, projects, or campus roles, and tell them to reply with the letter! Do NOT give the answer yet and do NOT introduce yourself.",
+    menu: "main"
+  },
   contact: {
     prompt: "Encourage the user to chat with Anandhu directly on WhatsApp (9994420724 / https://wa.me/919994420724) and mention his GitHub/LinkedIn Anandhu0724—do NOT introduce yourself.",
     menu: "main"
   }
 };
 
+// In-memory chat history with 30-minute auto-expiry
 const chatHistory = new Map();
 const MAX_HISTORY = 12;
+const TTL_MS = 30 * 60 * 1000; // 30 minutes
+
+function getFreshHistory(chatId) {
+  const entry = chatHistory.get(chatId);
+  if (!entry) return { history: [], expired: false };
+  if (Date.now() - entry.lastActive > TTL_MS) {
+    chatHistory.delete(chatId);
+    return { history: [], expired: true };
+  }
+  return { history: entry.history, expired: false };
+}
+
+function saveHistory(chatId, history) {
+  chatHistory.set(chatId, {
+    history: history.slice(-MAX_HISTORY),
+    lastActive: Date.now()
+  });
+}
 
 function toTelegramPlain(text) {
   return text
@@ -241,7 +302,7 @@ async function generateAIReply(chatId, userPrompt) {
     return "AI mode isn't wired up yet because GEMINI_API_KEY is missing in Vercel's Environment Variables.";
   }
 
-  const history = chatHistory.get(chatId) || [];
+  const { history, expired } = getFreshHistory(chatId);
   const contents = [
     ...history,
     { role: "user", parts: [{ text: userPrompt }] }
@@ -280,10 +341,12 @@ async function generateAIReply(chatId, userPrompt) {
     ...history,
     { role: "user", parts: [{ text: userPrompt }] },
     { role: "model", parts: [{ text: reply }] }
-  ].slice(-MAX_HISTORY);
+  ];
+  saveHistory(chatId, updated);
 
-  chatHistory.set(chatId, updated);
-  return reply;
+  return expired
+    ? `⏳ Been over 30 mins, so I cleared the old chat for a fresh start!\n\n${reply}`
+    : reply;
 }
 
 async function sendReply(ctx, text, menuKey = "main") {
@@ -317,6 +380,14 @@ if (bot) {
     await sendReply(ctx, "Fresh slate! Where should we jump next?", "main");
   });
 
+  bot.command("share", async (ctx) => {
+    await sendReply(
+      ctx,
+      "Tap 'Share Azazel' below to send this bot to your friends or group!",
+      "main"
+    );
+  });
+
   bot.on("callback_query", async (ctx) => {
     const data = ctx.callbackQuery?.data || "";
     try {
@@ -335,6 +406,7 @@ if (bot) {
       const menuKey = data.slice(5);
       const intros = {
         main: "Back at the main hub—where to next?",
+        links: "🔗 Quick links to Anandhu's builds & socials:",
         story: "📖 Pick a chapter of Anandhu's story:",
         vibes: "🔥 Mythology, anime (zero romance!), or bus rides?",
         roles: "🎯 Dive into his current roles or past gigs:",
