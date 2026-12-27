@@ -13,6 +13,7 @@ const bot = BOT_TOKEN ? new Telegraf(BOT_TOKEN) : null;
 // (copy them from index.js, without http.createServer or bot.launch)
 
 export default async function handler(req, res) {
+    console.log("HIT WEBHOOK", req.method, Boolean(req.body?.message || req.body?.callback_query));
   if (req.method !== "POST") {
     return res.status(200).send("Azazel webhook is live!");
   }
