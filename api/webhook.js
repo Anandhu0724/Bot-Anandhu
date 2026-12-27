@@ -13,7 +13,7 @@ const bot = BOT_TOKEN ? new Telegraf(BOT_TOKEN) : null;
 const SHARE_URL = `https://t.me/share/url?url=${encodeURIComponent(
   `https://t.me/${BOT_USERNAME}`
 )}&text=${encodeURIComponent(
-  "Yo! Chat with Azazel, Anandhu Krishnan's buddy-bot—explore his projects, 50-OS hopping lore, anime hot takes & campus roles!"
+  "Yo! Chat with Azazel, Anandhu Krishnan's buddy-bot—explore his projects, AI & open-source experiments, anime & mythology quizzes, and even grab his Free Fire ID!"
 )}`;
 
 const PORTFOLIO_CONTEXT = `
@@ -33,8 +33,10 @@ ANANDHU'S LIFE STORY & VIBE:
 - NSS Roots: Started as an NSS volunteer in Class 11 and became Volunteer Secretary at HSS.
 - College & Community Builder: B.Tech CSE (S6, Roll No. MBC24CS020) at MBCCET, Kuttikkanam. Started a media club in 1st year called Magnum Media and led it as Captain (from 2nd year it simply became the Media Club).
 - Learned from Friends: Picked up OS hopping (~50 distros! Dual-booting BunsenLabs Linux + Windows 10 IoT), graphic design (500+ posters), video editing, and web dev mostly by hanging out and learning from friends.
+- AI & Open-Source Explorer: Constantly experiments with numerous AI models across all kinds of purposes (coding, chat, generation, workflows) and explores both popular and niche/lesser-known open-source apps.
 - Mythology Freak: Obsessed with reading and knowing stories across Hindu, Greek, Egyptian, and Norse mythologies. Loves storytelling in every form.
-- Anime Fan: Watched 70+ animes across almost every genre—EXCEPT romance (literally hates romance!). Favorites include Pokémon, Doraemon, Naruto, Lord of Mysteries, and the Fate series.
+- Anime Fan: Watched 70+ animes across almost every genre—EXCEPT romance (literally hates romance!). Favorites & watched list include Re:Zero, Dragon Ball, Demon Slayer, Hunter x Hunter, Bleach, Pokémon, Doraemon, Naruto, Lord of Mysteries, and the Fate series.
+- Gaming: Free Fire player! UID: 6446408405, Level 58—happy to add friends and squad up!
 - Travel Vibe: Loves traveling, mostly by bus (huge bus fan—even plays Bus Simulator Indonesia!).
 
 CURRENT CAMPUS & DISTRICT ROLES ("STILL"):
@@ -68,11 +70,11 @@ const MENUS = {
       ],
       [
         Markup.button.callback("🎯 Campus Roles", "menu:roles"),
-        Markup.button.callback("💻 Tech & Projects", "menu:tech")
+        Markup.button.callback("💻 Tech & AI", "menu:tech")
       ],
       [
-        Markup.button.callback("🎲 Random Fact", "ask:fact"),
-        Markup.button.callback("🧪 Quick Quiz", "ask:quiz")
+        Markup.button.callback("🧪 Quiz Hub", "menu:quiz"),
+        Markup.button.callback("🎲 Random Fact", "ask:fact")
       ],
       [
         Markup.button.callback("🔗 Quick Links", "menu:links"),
@@ -81,6 +83,17 @@ const MENUS = {
       [
         Markup.button.url("📤 Share Azazel", SHARE_URL),
         Markup.button.callback("🔄 Reset Chat", "reset_chat")
+      ]
+    ]),
+  quiz: () =>
+    Markup.inlineKeyboard([
+      [
+        Markup.button.callback("🧠 Anandhu Trivia", "ask:quiz_anandhu"),
+        Markup.button.callback("⚔️ Mythology Quiz", "ask:quiz_myth")
+      ],
+      [
+        Markup.button.callback("🍥 Anime Quiz", "ask:quiz_anime"),
+        Markup.button.callback("⬅️ Main Menu", "menu:main")
       ]
     ]),
   links: () =>
@@ -120,9 +133,10 @@ const MENUS = {
         Markup.button.callback("🍥 70+ Animes", "ask:anime")
       ],
       [
-        Markup.button.callback("🚌 Bus Travels", "ask:travel"),
-        Markup.button.callback("⬅️ Main Menu", "menu:main")
-      ]
+        Markup.button.callback("🎮 Free Fire (Lv. 58)", "ask:freefire"),
+        Markup.button.callback("🚌 Bus Travels", "ask:travel")
+      ],
+      [Markup.button.callback("⬅️ Main Menu", "menu:main")]
     ]),
   roles: () =>
     Markup.inlineKeyboard([
@@ -169,12 +183,13 @@ const MENUS = {
     Markup.inlineKeyboard([
       [
         Markup.button.callback("🚀 Cool Projects", "ask:projects"),
-        Markup.button.callback("🏆 Hackathons", "ask:hackathons")
+        Markup.button.callback("🤖 AI & Open Source", "ask:ai_oss")
       ],
       [
-        Markup.button.callback("🐧 OS & Stack", "ask:stack"),
-        Markup.button.callback("⬅️ Main Menu", "menu:main")
-      ]
+        Markup.button.callback("🏆 Hackathons", "ask:hackathons"),
+        Markup.button.callback("🐧 OS & Stack", "ask:stack")
+      ],
+      [Markup.button.callback("⬅️ Main Menu", "menu:main")]
     ])
 };
 
@@ -196,7 +211,11 @@ const ACTIONS = {
     menu: "vibes"
   },
   anime: {
-    prompt: "Chat about Anandhu watching 70+ animes across every genre EXCEPT romance (joke about how much he hates romance)—do NOT introduce yourself.",
+    prompt: "Chat about Anandhu watching 70+ animes—mention Re:Zero, Dragon Ball, Demon Slayer, Hunter x Hunter, Bleach, Naruto, Fate, and Lord of Mysteries—and joke about how much he hates romance! Do NOT introduce yourself.",
+    menu: "vibes"
+  },
+  freefire: {
+    prompt: "Share Anandhu's Free Fire info enthusiastically: UID 6446408405, Level 58, and invite the user to send a friend request and squad up! Do NOT introduce yourself.",
     menu: "vibes"
   },
   travel: {
@@ -243,6 +262,10 @@ const ACTIONS = {
     prompt: "Highlight Anandhu's coolest projects (worldbyanandhu, SpotSafe, NSS portals) with live links in short bullets—do NOT introduce yourself.",
     menu: "tech"
   },
+  ai_oss: {
+    prompt: "Hype up Anandhu as an AI & open-source explorer who has tried tons of AI models for all sorts of purposes and explored both popular and niche open-source apps—do NOT introduce yourself.",
+    menu: "tech"
+  },
   hackathons: {
     prompt: "Give a fun quick recap of NASA Space Apps 2026 (Into The Remnants & Dancing with SARS) and YIP 9.0 Lokantar—do NOT introduce yourself.",
     menu: "tech"
@@ -252,12 +275,20 @@ const ACTIONS = {
     menu: "tech"
   },
   fact: {
-    prompt: "Drop ONE random, witty, surprising fun fact about Anandhu (pick any of his quirks: 50 OS distros, anime hate for romance, 500+ posters, bus sims, mythology, or NSS chaos). Do NOT introduce yourself.",
+    prompt: "Drop ONE random, witty, surprising fun fact about Anandhu (pick any of his quirks: 50 OS distros, Free Fire Lv 58, AI/open-source exploring, anime hate for romance, 500+ posters, bus sims, mythology, or NSS chaos). Do NOT introduce yourself.",
     menu: "main"
   },
-  quiz: {
-    prompt: "Ask the user ONE fun multiple-choice trivia question (A, B, C, D) about Anandhu's life, projects, or campus roles, and tell them to reply with the letter! Do NOT give the answer yet and do NOT introduce yourself.",
-    menu: "main"
+  quiz_anandhu: {
+    prompt: "Ask ONE fun multiple-choice trivia question (A, B, C, D) about Anandhu's life, projects, Free Fire stats, AI exploring, or campus roles, and tell them to reply with the letter! Do NOT give the answer yet and do NOT introduce yourself.",
+    menu: "quiz"
+  },
+  quiz_myth: {
+    prompt: "Ask ONE fun, moderately challenging multiple-choice trivia question (A, B, C, D) from Hindu, Greek, Egyptian, or Norse mythology, and tell them to reply with the letter! Do NOT give the answer yet and do NOT introduce yourself.",
+    menu: "quiz"
+  },
+  quiz_anime: {
+    prompt: "Ask ONE fun, moderately challenging multiple-choice trivia question (A, B, C, D) from Re:Zero, Dragon Ball, Demon Slayer, Hunter x Hunter, Bleach, Naruto, Pokémon, or Fate (NO romance anime!), and tell them to reply with the letter! Do NOT give the answer yet and do NOT introduce yourself.",
+    menu: "quiz"
   },
   contact: {
     prompt: "Encourage the user to chat with Anandhu directly on WhatsApp (9994420724 / https://wa.me/919994420724) and mention his GitHub/LinkedIn Anandhu0724—do NOT introduce yourself.",
@@ -369,7 +400,7 @@ if (bot) {
       console.error("Start error:", err.message);
       await sendReply(
         ctx,
-        "Yo! I'm Azazel, Anandhu's buddy-bot. Pick a branch below to explore his story, roles, anime hot takes, and projects—or just chat with me!",
+        "Yo! I'm Azazel, Anandhu's buddy-bot. Pick a branch below to explore his story, roles, AI experiments, anime & mythology quizzes, or grab his Free Fire ID!",
         "main"
       );
     }
@@ -406,13 +437,14 @@ if (bot) {
       const menuKey = data.slice(5);
       const intros = {
         main: "Back at the main hub—where to next?",
+        quiz: "🧪 Pick your quiz battleground:",
         links: "🔗 Quick links to Anandhu's builds & socials:",
         story: "📖 Pick a chapter of Anandhu's story:",
-        vibes: "🔥 Mythology, anime (zero romance!), or bus rides?",
+        vibes: "🔥 Mythology, anime, Free Fire, or bus rides?",
         roles: "🎯 Dive into his current roles or past gigs:",
         current_roles: "⚡ What Anandhu is actively leading right now:",
         past_roles: "📜 Past campus & community chapters:",
-        tech: "💻 Check out his builds, hackathons, or Linux setup:"
+        tech: "💻 Check out his builds, AI & open-source experiments, or Linux setup:"
       };
       await sendReply(ctx, intros[menuKey] || "Pick an option:", menuKey);
       return;
